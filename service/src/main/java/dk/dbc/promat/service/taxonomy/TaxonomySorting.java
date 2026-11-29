@@ -38,7 +38,8 @@ public final class TaxonomySorting {
             Comparator.comparing((Subject subject) -> sortKey(subject.getTitle()), DANISH).thenComparing(BY_ID);
 
     // A range "a-b" with a > b is before Christ (e.g. "59-50"), otherwise after (e.g. "1990-1999").
-    private static final Pattern YEAR_RANGE = Pattern.compile("(\\d+)-(\\d+)");
+    // At most 9 digits, so parsing can't overflow - longer numbers are treated as plain text.
+    private static final Pattern YEAR_RANGE = Pattern.compile("(\\d{1,9})-(\\d{1,9})");
 
     // Titles that aren't a plain year range (e.g. "boerkrigen 1899-1902") go last, alphabetically
     static final Comparator<Subject> CHRONOLOGICAL = Comparator
@@ -88,7 +89,7 @@ public final class TaxonomySorting {
             "åben slutning",
             "lukket slutning");
 
-    private static final Map<List<String>, Comparator<Subject>> BY_PATH = Map.of(
+    static final Map<List<String>, Comparator<Subject>> BY_PATH = Map.of(
             List.of("fortælleteknik", "tempo"), ranked(TEMPO),
             List.of("fortælleteknik", "fortællerstemme"), ranked(FORTAELLERSTEMME),
             List.of("fortælleteknik", "skrivestil og struktur"), ranked(SKRIVESTIL_OG_STRUKTUR),

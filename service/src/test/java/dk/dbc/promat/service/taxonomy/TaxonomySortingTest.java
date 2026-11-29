@@ -7,10 +7,12 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.is;
 
 public class TaxonomySortingTest {
 
@@ -69,6 +71,51 @@ public class TaxonomySortingTest {
 
         assertThat(taxonomy.getList("stemning", "uhyggelig").stream().map(Subject::getId).toList(),
                 contains(3, 1, 2));
+    }
+
+    @Test
+    public void treatsYearRangesWithTooManyDigitsAsTextInsteadOfThrowing() {
+        assertThat(sortedTitles(List.of("ramme", "handlingens tid udtrykt i tal"),
+                        "99999999999999999999-1", "1990-1999", "20-29"),
+                contains("20-29", "1990-1999", "99999999999999999999-1"));
+    }
+
+    @Test
+    public void givesTheSameOrderRegardlessOfInputOrder() {
+        List<Subject> subjects = new ArrayList<>(List.of(
+                subject(1, "Aalborg", "ramme", "geografisk sted"),
+                subject(2, "Ærø", "ramme", "geografisk sted"),
+                subject(3, "Brønderslev", "ramme", "geografisk sted"),
+                subject(4, "hurtigt", "fortælleteknik", "tempo"),
+                subject(5, "statisk", "fortælleteknik", "tempo"),
+                subject(6, "nyt ord", "fortælleteknik", "tempo"),
+                subject(7, "1990-1999", "ramme", "handlingens tid udtrykt i tal"),
+                subject(8, "59-50", "ramme", "handlingens tid udtrykt i tal"),
+                subject(9, "kynisk", "stemning", "uhyggelig"),
+                subject(10, "kynisk", "stemning", "uhyggelig")));
+        Taxonomy inOrder = new Taxonomy();
+        TaxonomyPopulator.populate(inOrder, subjects);
+
+        Collections.reverse(subjects);
+        Taxonomy reversed = new Taxonomy();
+        TaxonomyPopulator.populate(reversed, subjects);
+
+        assertThat(reversed, is(inOrder));
+    }
+
+    @Test
+    public void everyCategoryWithItsOwnSortingExistsInTheTaxonomy() {
+        // Guards against a category being renamed in Taxonomy, which would silently make it alphabetical
+        Taxonomy taxonomy = new Taxonomy();
+        TaxonomySorting.BY_PATH.keySet().forEach(path -> assertThat(String.join(" > ", path), taxonomy.hasPath(path), is(true)));
+    }
+
+    @Test
+    public void rankedListsHaveNoDuplicateTitles() {
+        for (List<String> titles : List.of(TaxonomySorting.TEMPO, TaxonomySorting.FORTAELLERSTEMME,
+                TaxonomySorting.SKRIVESTIL_OG_STRUKTUR)) {
+            assertThat(titles.toString(), Set.copyOf(titles).size(), is(titles.size()));
+        }
     }
 
     private static List<String> sortedTitles(List<String> path, String... titles) {

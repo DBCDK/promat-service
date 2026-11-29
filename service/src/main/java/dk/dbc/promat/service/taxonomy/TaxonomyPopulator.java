@@ -54,9 +54,15 @@ public class TaxonomyPopulator {
 
         unimplementedCategories.forEach(path -> LOGGER.warn("Found new category not implemented: {}", path));
 
-        // Subjects arrive in no meaningful order - see TaxonomySorting
-        taxonomy.sortSubjects(TaxonomySorting::comparatorFor);
-        taxonomy.forEachCategory(TaxonomySorting::logUnranked);
+        // Subjects arrive in no meaningful order - see TaxonomySorting. A sorting failure must not
+        // fail the whole sync (a freshly started pod would then serve an empty taxonomy), so the
+        // taxonomy is kept, just not (fully) sorted.
+        try {
+            taxonomy.sortSubjects(TaxonomySorting::comparatorFor);
+            taxonomy.forEachCategory(TaxonomySorting::logUnranked);
+        } catch (RuntimeException e) {
+            LOGGER.error("Failed to sort taxonomy subjects - serving them unsorted", e);
+        }
 
         int skippedUnimplementedCategory = subjects.size() - placed - skippedMissingPath - skippedDuplicateId;
         // Only logged when something was skipped - a clean build runs every hour and isn't worth a line
