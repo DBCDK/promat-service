@@ -5,10 +5,14 @@ import dk.dbc.commons.jsonb.JSONBException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 // The in-memory representation of the whole taxonomy tree that TaxonomyCache holds onto and
 // TaxonomyService serves over REST. Structurally it's just a nested Map<String, Object>: each
@@ -152,6 +156,37 @@ public class Taxonomy  implements Serializable {
         } else {
             throw new IllegalArgumentException("Invalid path: expected List at '" + path.getLast() + "' ");
         }
+    }
+
+    // Sorts the subjects in every leaf category, using the comparator given for that category's
+    // path (e.g. ["fortælleteknik", "tempo"]).
+    public void sortSubjects(Function<List<String>, Comparator<Subject>> comparatorForPath) {
+        forEachLeaf(root, List.of(), (path, entries) -> {
+            List<Subject> sorted = entries.stream().map(Subject::of).sorted(comparatorForPath.apply(path)).toList();
+            entries.clear();
+            sorted.forEach(subject -> entries.add(subject.toHashMap()));
+        });
+    }
+
+    // Calls action with the path and subjects of every leaf category.
+    public void forEachCategory(BiConsumer<List<String>, List<Subject>> action) {
+        forEachLeaf(root, List.of(), (path, entries) -> action.accept(path, entries.stream().map(Subject::of).toList()));
+    }
+
+    // Walks the tree, calling action with the path and the raw (mutable) subject list of every leaf category.
+    // The casts below can't be checked at runtime, so the compiler warns. Safe to suppress: the tree
+    // only holds what this class puts in it (nested maps, and lists of subject.toHashMap()).
+    @SuppressWarnings("unchecked")
+    private static void forEachLeaf(Map<String, Object> node, List<String> path,
+                                    BiConsumer<List<String>, List<LinkedHashMap<String, Object>>> action) {
+        node.forEach((key, value) -> {
+            List<String> childPath = Stream.concat(path.stream(), Stream.of(key)).toList();
+            if (value instanceof Map<?, ?> child) {
+                forEachLeaf((Map<String, Object>) child, childPath, action);
+            } else if (value instanceof List<?> leaf) {
+                action.accept(childPath, (List<LinkedHashMap<String, Object>>) leaf);
+            }
+        });
     }
 
     public static Taxonomy of(String taxonomyString) throws JSONBException {
