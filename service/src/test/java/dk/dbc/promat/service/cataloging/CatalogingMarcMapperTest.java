@@ -98,9 +98,9 @@ public class CatalogingMarcMapperTest {
     @Test
     public void mapsBuggiTagsToMarc664AndSkipsZeroValues() throws Exception {
         String marc = mapper.buggiToMarc("870970", "12345678", List.of(
-                new BuggiSelectionEntry(1, "let/svær", "s", 3),
-                new BuggiSelectionEntry(5, "rar", "n", 0),
-                new BuggiSelectionEntry(19, "fantasy", "e", 4)));
+                new BuggiSelectionEntry("let-svaer", "let/svær", "s", 3),
+                new BuggiSelectionEntry("rar", "rar", "n", 0),
+                new BuggiSelectionEntry("fantasy", "fantasy", "e", 4)));
 
         assertThat(marc, containsString("<marcx:subfield code=\"s\">let/svær</marcx:subfield>"));
         assertThat(marc, containsString("<marcx:subfield code=\"e\">fantasy</marcx:subfield>"));
