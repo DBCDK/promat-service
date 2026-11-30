@@ -41,13 +41,13 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 public class MetakompasAndBuggiTaskSelectionsTest {
-    // Every scale (Læsbarhed, Fantasi/virkelighed) set, plus a mood
+    // Every scale (Fortælleteknik) set, plus a mood
     private static final List<BuggiSelectionRequest> COMPLETE_BUGGI_SELECTION = List.of(
-            new BuggiSelectionRequest(1, 2),
-            new BuggiSelectionRequest(2, 3),
-            new BuggiSelectionRequest(3, 4),
-            new BuggiSelectionRequest(4, 5),
-            new BuggiSelectionRequest(8, 2));
+            new BuggiSelectionRequest("let-svaer", 2),
+            new BuggiSelectionRequest("tekst-tegninger", 3),
+            new BuggiSelectionRequest("kort-lang", 4),
+            new BuggiSelectionRequest("virkelighed-fantasi", 5),
+            new BuggiSelectionRequest("spaendende", 2));
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @Test
@@ -123,11 +123,11 @@ public class MetakompasAndBuggiTaskSelectionsTest {
         MetakompasAndBuggiTaskSelections taskSelections = taskSelectionsWithTaxonomy();
         PromatTask task = new PromatTask();
 
-        taskSelections.writeBuggiSelection(task, List.of(new BuggiSelectionRequest(8, 2)));
+        taskSelections.writeBuggiSelection(task, List.of(new BuggiSelectionRequest("spaendende", 2)));
 
         List<BuggiSelectionEntry> data = OBJECT_MAPPER.readValue(task.getData(), new TypeReference<>() {});
 
-        assertThat(data.getFirst().id(), is(8));
+        assertThat(data.getFirst().key(), is("spaendende"));
         assertThat(data.getFirst().name(), is("spændende"));
         assertThat(data.getFirst().marcSubfieldCode(), is("n"));
         assertThat(data.getFirst().value(), is(2));
@@ -244,18 +244,18 @@ public class MetakompasAndBuggiTaskSelectionsTest {
                 .withTaskFieldType(TaskFieldType.READING_EXPERIENCE_CHILD)
                 .withTargetFausts(List.of("12345678"));
         MetakompasAndBuggiTaskSelections taskSelections = taskSelectionsWithEntityManager(task);
-        // let/svær and virkelig/fantasi set, tekst/tegninger saved as 0 (not filled in yet), kort/lang missing
+        // let/svær and virkelighed/fantasi set, tekst/tegninger saved as 0 (not filled in yet), kort/lang missing
         taskSelections.writeBuggiSelection(task, List.of(
-                new BuggiSelectionRequest(1, 2),
-                new BuggiSelectionRequest(2, 0),
-                new BuggiSelectionRequest(4, 5)));
+                new BuggiSelectionRequest("let-svaer", 2),
+                new BuggiSelectionRequest("tekst-tegninger", 0),
+                new BuggiSelectionRequest("virkelighed-fantasi", 5)));
 
         ServiceErrorException exception = assertThrows(ServiceErrorException.class, () ->
                 taskSelections.registerReadingExperience(123));
 
         assertThat(exception.getHttpStatus(), is(400));
         assertThat(exception.getServiceErrorDto().getCause(), is("Incomplete selection"));
-        assertThat(exception.getServiceErrorDto().getDetails(), containsString("tekst/tegninger, kort/lang"));
+        assertThat(exception.getServiceErrorDto().getDetails(), containsString("kort/lang, tekst/tegninger"));
         verifyNoInteractions(taskSelections.catalogingUpdateConnector);
     }
 
@@ -337,11 +337,11 @@ public class MetakompasAndBuggiTaskSelectionsTest {
     @Test
     public void removesDuplicateBuggiOptionsKeepingTheLastValue() throws Exception {
         List<BuggiSelectionEntry> saved = taskSelectionsWithTaxonomy().writeBuggiSelection(new PromatTask(), List.of(
-                new BuggiSelectionRequest(8, 2),
-                new BuggiSelectionRequest(1, 3),
-                new BuggiSelectionRequest(8, 4)));
+                new BuggiSelectionRequest("spaendende", 2),
+                new BuggiSelectionRequest("let-svaer", 3),
+                new BuggiSelectionRequest("spaendende", 4)));
 
-        assertThat(saved.stream().map(BuggiSelectionEntry::id).toList(), contains(8, 1));
+        assertThat(saved.stream().map(BuggiSelectionEntry::key).toList(), contains("spaendende", "let-svaer"));
         assertThat(saved.getFirst().value(), is(4));
     }
 
