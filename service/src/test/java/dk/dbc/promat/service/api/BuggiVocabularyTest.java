@@ -1,13 +1,13 @@
 package dk.dbc.promat.service.api;
 
 import dk.dbc.promat.service.dto.BuggiOption;
-import dk.dbc.promat.service.dto.BuggiOptionGroup;
 import dk.dbc.promat.service.dto.BuggiSelectionRequest;
 import dk.dbc.promat.service.taskdata.BuggiSelectionEntry;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -18,21 +18,23 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class BuggiVocabularyTest {
 
     @Test
-    void groupsHaveTheValueRangesUsedInMetakompasset() {
-        Map<String, BuggiOptionGroup> groups = BuggiVocabulary.groups().stream()
-                .collect(Collectors.toMap(BuggiOptionGroup::name, group -> group));
+    void optionsHaveTheValueRangesUsedInMetakompasset() {
+        Map<String, BuggiOption> options = BuggiVocabulary.options().stream()
+                .collect(Collectors.toMap(BuggiOption::key, Function.identity()));
 
-        assertThat(groups.keySet().size(), is(3));
-        assertRange(groups.get("Fortælleteknik (læsbarhed)"), 1, 5);
-        assertRange(groups.get("Stemning"), 0, 5);
-        assertRange(groups.get("Tema"), 0, 5);
+        // Fortælleteknik (scales)
+        assertRange(options.get("kort-lang"), 1, 5);
+        assertRange(options.get("virkelighed-fantasi"), 1, 5);
+        // Stemning
+        assertRange(options.get("spaendende"), 0, 5);
+        // Tema
+        assertRange(options.get("gaming"), 0, 5);
     }
 
     @Test
     void optionKeysAreUnchanged() {
         // The keys are part of the API contract used by PUT /tasks/{taskId}/reading-experience/child
-        List<String> keys = BuggiVocabulary.groups().stream()
-                .flatMap(group -> group.options().stream())
+        List<String> keys = BuggiVocabulary.options().stream()
                 .map(BuggiOption::key)
                 .toList();
 
@@ -43,25 +45,14 @@ class BuggiVocabularyTest {
     }
 
     @Test
-    void groupKeysAreUnchanged() {
-        // The keys are part of the API contract of GET /buggi/options
-        List<String> keys = BuggiVocabulary.groups().stream()
-                .map(BuggiOptionGroup::key)
+    void optionsHaveTheirMarcSubfieldCode() {
+        List<String> codes = BuggiVocabulary.options().stream()
+                .map(BuggiOption::marcSubfieldCode)
                 .toList();
 
-        assertThat(keys, contains("fortaelleteknik", "stemning", "tema"));
-    }
-
-    @Test
-    void optionsHaveTheirMarcSubfieldCode() {
-        // Fortælleteknik holds both s and u options, so the code belongs to the option, not the group
-        Map<String, List<String>> codesByGroup = BuggiVocabulary.groups().stream()
-                .collect(Collectors.toMap(BuggiOptionGroup::name, group -> group.options().stream()
-                        .map(BuggiOption::marcSubfieldCode).toList()));
-
-        assertThat(codesByGroup.get("Fortælleteknik (læsbarhed)"), contains("s", "s", "s", "u"));
-        assertThat(codesByGroup.get("Stemning").stream().distinct().toList(), contains("n"));
-        assertThat(codesByGroup.get("Tema").stream().distinct().toList(), contains("e"));
+        assertThat(codes, contains("s", "s", "s", "u",
+                "n", "n", "n", "n", "n", "n", "n",
+                "e", "e", "e", "e", "e", "e", "e", "e", "e", "e", "e", "e"));
     }
 
     @Test
@@ -107,8 +98,8 @@ class BuggiVocabularyTest {
         assertThrows(ServiceErrorException.class, () -> BuggiVocabulary.resolve(new BuggiSelectionRequest(null, 1)));
     }
 
-    private static void assertRange(BuggiOptionGroup group, int minValue, int maxValue) {
-        assertThat(group.name() + " minValue", group.minValue(), is(minValue));
-        assertThat(group.name() + " maxValue", group.maxValue(), is(maxValue));
+    private static void assertRange(BuggiOption option, int minValue, int maxValue) {
+        assertThat(option.key() + " minValue", option.minValue(), is(minValue));
+        assertThat(option.key() + " maxValue", option.maxValue(), is(maxValue));
     }
 }
