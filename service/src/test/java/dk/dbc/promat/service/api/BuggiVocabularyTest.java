@@ -28,7 +28,7 @@ class BuggiVocabularyTest {
         // Stemning
         assertRange(options.get("spaendende"), 0, 5);
         // Tema
-        assertRange(options.get("gaming"), 0, 5);
+        assertRange(options.get("spil"), 0, 5);
     }
 
     @Test
@@ -40,8 +40,8 @@ class BuggiVocabularyTest {
 
         assertThat(keys, contains("kort-lang", "let-svaer", "tekst-tegninger", "virkelighed-fantasi",
                 "rar", "sjov", "romantisk", "spaendende", "trist", "uhyggelig", "tankevaekkende",
-                "dyr", "sport", "venskaber", "mit-liv", "ud-i-fremtiden", "skaeve-karakterer", "den-store-verden",
-                "fantasy", "gys", "eventyrlig", "action", "gaming"));
+                "dyr", "sport", "venskab", "identitet", "fremtid", "outsidere", "verden",
+                "fantasy", "gys", "eventyrlig", "action", "spil"));
     }
 
     @Test

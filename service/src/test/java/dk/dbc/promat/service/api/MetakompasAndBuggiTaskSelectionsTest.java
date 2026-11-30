@@ -244,7 +244,7 @@ public class MetakompasAndBuggiTaskSelectionsTest {
                 .withTaskFieldType(TaskFieldType.READING_EXPERIENCE_CHILD)
                 .withTargetFausts(List.of("12345678"));
         MetakompasAndBuggiTaskSelections taskSelections = taskSelectionsWithEntityManager(task);
-        // let/svær and virkelighed/fantasi set, tekst/tegninger saved as 0 (not filled in yet), kort/lang missing
+        // let/svær and virkelig/fantasi set, tekst/tegninger saved as 0 (not filled in yet), kort/lang missing
         taskSelections.writeBuggiSelection(task, List.of(
                 new BuggiSelectionRequest("let-svaer", 2),
                 new BuggiSelectionRequest("tekst-tegninger", 0),
