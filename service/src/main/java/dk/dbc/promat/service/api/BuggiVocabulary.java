@@ -31,7 +31,7 @@ public class BuggiVocabulary {
             new Option("kort-lang", "kort/lang", "s", SCALE_MIN, SCALE_MAX),
             new Option("let-svaer", "let/svær", "s", SCALE_MIN, SCALE_MAX),
             new Option("tekst-tegninger", "tekst/tegninger", "s", SCALE_MIN, SCALE_MAX),
-            new Option("virkelighed-fantasi", "virkelighed/fantasi", "u", SCALE_MIN, SCALE_MAX),
+            new Option("virkelighed-fantasi", "virkelig/fantasi", "u", SCALE_MIN, SCALE_MAX),
             new Option("rar", "rar", "n", TAG_MIN, TAG_MAX),
             new Option("sjov", "sjov", "n", TAG_MIN, TAG_MAX),
             new Option("romantisk", "romantisk", "n", TAG_MIN, TAG_MAX),
@@ -41,16 +41,16 @@ public class BuggiVocabulary {
             new Option("tankevaekkende", "tankevækkende", "n", TAG_MIN, TAG_MAX),
             new Option("dyr", "dyr", "e", TAG_MIN, TAG_MAX),
             new Option("sport", "sport", "e", TAG_MIN, TAG_MAX),
-            new Option("venskaber", "venskaber", "e", TAG_MIN, TAG_MAX),
-            new Option("mit-liv", "mit liv", "e", TAG_MIN, TAG_MAX),
-            new Option("ud-i-fremtiden", "ud i fremtiden", "e", TAG_MIN, TAG_MAX),
-            new Option("skaeve-karakterer", "skæve karakterer", "e", TAG_MIN, TAG_MAX),
-            new Option("den-store-verden", "den store verden", "e", TAG_MIN, TAG_MAX),
+            new Option("venskab", "venskaber", "e", TAG_MIN, TAG_MAX),
+            new Option("identitet", "mit liv", "e", TAG_MIN, TAG_MAX),
+            new Option("fremtid", "ud i fremtiden", "e", TAG_MIN, TAG_MAX),
+            new Option("outsidere", "skæve karakterer", "e", TAG_MIN, TAG_MAX),
+            new Option("verden", "den store verden", "e", TAG_MIN, TAG_MAX),
             new Option("fantasy", "fantasy", "e", TAG_MIN, TAG_MAX),
             new Option("gys", "gys", "e", TAG_MIN, TAG_MAX),
             new Option("eventyrlig", "eventyrlig", "e", TAG_MIN, TAG_MAX),
             new Option("action", "action", "e", TAG_MIN, TAG_MAX),
-            new Option("gaming", "gaming", "e", TAG_MIN, TAG_MAX)
+            new Option("spil", "gaming", "e", TAG_MIN, TAG_MAX)
     );
 
     private static final Map<String, Option> OPTIONS_BY_KEY = OPTIONS.stream()
