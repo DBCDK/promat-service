@@ -6,6 +6,7 @@ import dk.dbc.promat.service.taskdata.BuggiSelectionEntry;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -24,11 +25,11 @@ class BuggiVocabularyTest {
 
         // Fortælleteknik (scales)
         assertRange(options.get("kort-lang"), 1, 5);
-        assertRange(options.get("virkelighed-fantasi"), 1, 5);
+        assertRange(options.get("virkelig-fantasi"), 1, 5);
         // Stemning
         assertRange(options.get("spaendende"), 0, 5);
         // Tema
-        assertRange(options.get("spil"), 0, 5);
+        assertRange(options.get("gaming"), 0, 5);
     }
 
     @Test
@@ -38,10 +39,17 @@ class BuggiVocabularyTest {
                 .map(BuggiOption::key)
                 .toList();
 
-        assertThat(keys, contains("kort-lang", "let-svaer", "tekst-tegninger", "virkelighed-fantasi",
+        assertThat(keys, contains("kort-lang", "let-svaer", "tekst-tegninger", "virkelig-fantasi",
                 "rar", "sjov", "romantisk", "spaendende", "trist", "uhyggelig", "tankevaekkende",
-                "dyr", "sport", "venskab", "identitet", "fremtid", "outsidere", "verden",
-                "fantasy", "gys", "eventyrlig", "action", "spil"));
+                "dyr", "sport", "venskaber", "mit-liv", "ud-i-fremtiden", "skaeve-karakterer", "den-store-verden",
+                "fantasy", "gys", "eventyrlig", "action", "gaming"));
+    }
+
+    @Test
+    void optionKeysAreDerivedFromTheirNames() {
+        for(BuggiOption option : BuggiVocabulary.options()) {
+            assertThat(option.name(), option.key(), is(slug(option.name())));
+        }
     }
 
     @Test
@@ -96,6 +104,15 @@ class BuggiVocabularyTest {
     void unknownOptionIsRejected() {
         assertThrows(ServiceErrorException.class, () -> BuggiVocabulary.resolve(new BuggiSelectionRequest("findes-ikke", 1)));
         assertThrows(ServiceErrorException.class, () -> BuggiVocabulary.resolve(new BuggiSelectionRequest(null, 1)));
+    }
+
+    private static String slug(String name) {
+        return name.toLowerCase(Locale.ROOT)
+                .replace("æ", "ae")
+                .replace("ø", "oe")
+                .replace("å", "aa")
+                .replace(' ', '-')
+                .replace('/', '-');
     }
 
     private static void assertRange(BuggiOption option, int minValue, int maxValue) {

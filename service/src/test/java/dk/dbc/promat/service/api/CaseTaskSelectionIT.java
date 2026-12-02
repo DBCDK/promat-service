@@ -47,7 +47,7 @@ public class CaseTaskSelectionIT extends ContainerTest {
             new BuggiSelectionRequest("let-svaer", 2),
             new BuggiSelectionRequest("tekst-tegninger", 3),
             new BuggiSelectionRequest("kort-lang", 4),
-            new BuggiSelectionRequest("virkelighed-fantasi", 5),
+            new BuggiSelectionRequest("virkelig-fantasi", 5),
             new BuggiSelectionRequest("spaendende", 2));
 
     @Test
