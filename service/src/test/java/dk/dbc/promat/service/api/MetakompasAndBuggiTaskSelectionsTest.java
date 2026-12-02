@@ -46,7 +46,7 @@ public class MetakompasAndBuggiTaskSelectionsTest {
             new BuggiSelectionRequest("let-svaer", 2),
             new BuggiSelectionRequest("tekst-tegninger", 3),
             new BuggiSelectionRequest("kort-lang", 4),
-            new BuggiSelectionRequest("virkelighed-fantasi", 5),
+            new BuggiSelectionRequest("virkelig-fantasi", 5),
             new BuggiSelectionRequest("spaendende", 2));
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
@@ -248,7 +248,7 @@ public class MetakompasAndBuggiTaskSelectionsTest {
         taskSelections.writeBuggiSelection(task, List.of(
                 new BuggiSelectionRequest("let-svaer", 2),
                 new BuggiSelectionRequest("tekst-tegninger", 0),
-                new BuggiSelectionRequest("virkelighed-fantasi", 5)));
+                new BuggiSelectionRequest("virkelig-fantasi", 5)));
 
         ServiceErrorException exception = assertThrows(ServiceErrorException.class, () ->
                 taskSelections.registerReadingExperience(123));
