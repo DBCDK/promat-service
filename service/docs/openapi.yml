@@ -897,7 +897,7 @@ paths:
         '400':
           description: >-
             Wrong task type, invalid persisted data, empty selection, a Buggi scale without a value
-            from its group's minValue, or a selection with no MARC mapping
+            from its minValue, or a selection with no MARC mapping
           content:
             application/json:
               schema:
@@ -1382,7 +1382,7 @@ paths:
               schema:
                 type: "array"
                 items:
-                  $ref: "#/components/schemas/BuggiOptionGroup"
+                  $ref: "#/components/schemas/BuggiOption"
 
 components:
   schemas:
@@ -2393,9 +2393,12 @@ components:
       items:
         $ref: '#/components/schemas/TaxonomySubject'
 
-    BuggiOptionGroup:
+    BuggiOption:
       type: object
       properties:
+        key:
+          type: string
+          description: Stable id, also when the name changes
         name:
           type: string
         marcSubfieldCode:
@@ -2403,48 +2406,32 @@ components:
         minValue:
           type: integer
           description: >-
-            Lowest value a reviewer can choose for the group's options: 1 for the scales
-            (Læsbarhed, Fantasi/virkelighed), 0 for Stemning and Tema. Saving accepts 0 for every
-            option, meaning "no value" (not chosen / not filled in yet), so a draft can be saved;
-            0 is never registered, and the scales must have a value of at least minValue before the
-            selection is registered
+            Lowest value a reviewer can choose for the option: 1 for the scales (Fortælleteknik),
+            0 for Stemning and Tema. Saving accepts 0 for every option, meaning "no value"
+            (not chosen / not filled in yet), so a draft can be saved; 0 is never registered, and
+            the scales must have a value of at least minValue before the selection is registered
         maxValue:
           type: integer
-          description: Highest allowed value for the group's options
-        options:
-          type: array
-          items:
-            $ref: '#/components/schemas/BuggiOption'
+          description: Highest allowed value for the option
       required:
+        - key
         - name
         - marcSubfieldCode
         - minValue
         - maxValue
-        - options
-
-    BuggiOption:
-      type: object
-      properties:
-        id:
-          type: integer
-        name:
-          type: string
-      required:
-        - id
-        - name
 
     BuggiSelectionRequest:
       type: object
       properties:
-        id:
-          type: integer
-          description: Stable id from /buggi/options
+        key:
+          type: string
+          description: Stable key from /buggi/options
         value:
           type: integer
           minimum: 0
           maximum: 5
       required:
-        - id
+        - key
         - value
 
     BuggiSelectionEntry:
@@ -2452,12 +2439,12 @@ components:
       description: >-
         Resolved Buggi selection stored in PromatTask.data and returned from
         PUT /tasks/{taskId}/reading-experience/child. marcSubfieldCode is registration metadata, not needed by the
-        client - use the group's minValue/maxValue from GET /buggi/options to render the tag's
+        client - use the option's minValue/maxValue from GET /buggi/options to render the tag's
         input control. A value of 0 means "no value" (not chosen, or not filled in yet) and
         isn't registered.
       properties:
-        id:
-          type: integer
+        key:
+          type: string
         name:
           type: string
         marcSubfieldCode:
@@ -2467,7 +2454,7 @@ components:
           minimum: 0
           maximum: 5
       required:
-        - id
+        - key
         - name
         - marcSubfieldCode
         - value
