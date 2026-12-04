@@ -2423,15 +2423,15 @@ components:
     BuggiSelectionRequest:
       type: object
       properties:
-        id:
-          type: integer
-          description: Stable id from /buggi/options
+        key:
+          type: string
+          description: Stable key from /buggi/options
         value:
           type: integer
           minimum: 0
           maximum: 5
       required:
-        - id
+        - key
         - value
 
     BuggiSelectionEntry:
@@ -2443,8 +2443,8 @@ components:
         input control. A value of 0 means "no value" (not chosen, or not filled in yet) and
         isn't registered.
       properties:
-        id:
-          type: integer
+        key:
+          type: string
         name:
           type: string
         marcSubfieldCode:
@@ -2454,7 +2454,7 @@ components:
           minimum: 0
           maximum: 5
       required:
-        - id
+        - key
         - name
         - marcSubfieldCode
         - value
