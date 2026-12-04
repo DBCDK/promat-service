@@ -22,6 +22,7 @@ pipeline {
 	}
 
   triggers {
+
     upstream('/Docker-payara6-bump-trigger')
   }
 	options {
