@@ -14,7 +14,6 @@ pipeline {
 	}
 
   triggers {
-    pollSCM("*/3 8-16  * *  *")
     upstream('/Docker-payara6-bump-trigger')
   }
 	options {
