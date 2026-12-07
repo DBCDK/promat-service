@@ -1,7 +1,7 @@
 #!groovy
 
 @Library('dependency-track')
-@Library('team-x-tools@1.3.0')
+@Library(value = 'team-x-tools@1.3.0', changelog = false)
 
 def workerNode = "devel12"
 def teamSlackNotice = 'de-notifications'
