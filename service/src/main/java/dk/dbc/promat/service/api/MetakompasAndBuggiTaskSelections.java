@@ -135,12 +135,12 @@ public class MetakompasAndBuggiTaskSelections {
 
     public List<BuggiSelectionEntry> writeBuggiSelection(PromatTask task, List<BuggiSelectionRequest> requests) throws ServiceErrorException {
         // Duplicate options are removed silently: the last value for an option wins, at the option's first position
-        Map<Integer, BuggiSelectionEntry> entriesById = new LinkedHashMap<>();
+        Map<String, BuggiSelectionEntry> entriesByKey = new LinkedHashMap<>();
         for(BuggiSelectionRequest request : requests == null ? List.<BuggiSelectionRequest>of() : requests) {
             BuggiSelectionEntry entry = BuggiVocabulary.resolve(request);
-            entriesById.put(entry.id(), entry);
+            entriesByKey.put(entry.key(), entry);
         }
-        List<BuggiSelectionEntry> entries = new ArrayList<>(entriesById.values());
+        List<BuggiSelectionEntry> entries = new ArrayList<>(entriesByKey.values());
         try {
             task.setData(OBJECT_MAPPER.writeValueAsString(entries));
         } catch(JsonProcessingException e) {
