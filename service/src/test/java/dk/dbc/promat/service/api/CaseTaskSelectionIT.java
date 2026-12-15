@@ -44,11 +44,11 @@ import static org.hamcrest.MatcherAssert.assertThat;
 public class CaseTaskSelectionIT extends ContainerTest {
     // Every Buggi scale set, plus a mood
     private static final List<BuggiSelectionRequest> COMPLETE_BUGGI_SELECTION = List.of(
-            new BuggiSelectionRequest(1, 2),
-            new BuggiSelectionRequest(2, 3),
-            new BuggiSelectionRequest(3, 4),
-            new BuggiSelectionRequest(4, 5),
-            new BuggiSelectionRequest(8, 2));
+            new BuggiSelectionRequest("let-svaer", 2),
+            new BuggiSelectionRequest("tekst-tegninger", 3),
+            new BuggiSelectionRequest("kort-lang", 4),
+            new BuggiSelectionRequest("virkelig-fantasi", 5),
+            new BuggiSelectionRequest("spaendende", 2));
 
     @Test
     void testSelectionsAreSavedOnReadingExperienceTasks() throws PromatServiceConnectorException {
@@ -61,7 +61,7 @@ public class CaseTaskSelectionIT extends ContainerTest {
         // The IT container has no taxonomy, so the Metakompas selection is saved empty
         assertThat(promatServiceConnector.putMetakompasSelection(metakompasTaskId, new MetakompasSelectionRequest())
                 .getEntries().size(), is(0));
-        assertThat(promatServiceConnector.putBuggiSelection(buggiTaskId, List.of(new BuggiSelectionRequest(1, 1)))
+        assertThat(promatServiceConnector.putBuggiSelection(buggiTaskId, List.of(new BuggiSelectionRequest("let-svaer", 1)))
                 .getFirst().value(), is(1));
 
         deleteResponse("v1/api/cases/" + aCase.getId());
@@ -78,7 +78,7 @@ public class CaseTaskSelectionIT extends ContainerTest {
         assertPromatThrows(BAD_REQUEST, () -> promatServiceConnector.putMetakompasSelection(metakompasTaskId,
                 new MetakompasSelectionRequest().withIds(List.of())));
         assertPromatThrows(BAD_REQUEST, () -> promatServiceConnector.putBuggiSelection(buggiTaskId,
-                List.of(new BuggiSelectionRequest(1, 1))));
+                List.of(new BuggiSelectionRequest("let-svaer", 1))));
 
         deleteResponse("v1/api/cases/" + aCase.getId());
     }
@@ -177,7 +177,7 @@ public class CaseTaskSelectionIT extends ContainerTest {
         PromatCase aCase = postAndAssert("v1/api/cases",
                 makeRequest(faust, TaskFieldType.READING_EXPERIENCE_CHILD), PromatCase.class, CREATED);
         int buggiTaskId = ContainerTest.findTaskByFieldType(aCase, TaskFieldType.READING_EXPERIENCE_CHILD).getId();
-        promatServiceConnector.putBuggiSelection(buggiTaskId, List.of(new BuggiSelectionRequest(1, 1)));
+        promatServiceConnector.putBuggiSelection(buggiTaskId, List.of(new BuggiSelectionRequest("let-svaer", 1)));
 
         PromatTask task = promatServiceConnector.getTask(buggiTaskId);
         assertThat(task.getTaskFieldType(), is(TaskFieldType.READING_EXPERIENCE_CHILD));
@@ -228,8 +228,8 @@ public class CaseTaskSelectionIT extends ContainerTest {
         PromatCase aCase = postAndAssert("v1/api/cases", makeRequest(faust, TaskFieldType.BKM), PromatCase.class, CREATED);
         int taskId = ContainerTest.findTaskByFieldType(aCase, TaskFieldType.BKM).getId();
 
-        assertPromatThrows(BAD_REQUEST, () -> promatServiceConnector.putBuggiSelection(taskId, List.of(new BuggiSelectionRequest(1, 1))));
-        assertPromatThrows(NOT_FOUND, () -> promatServiceConnector.putBuggiSelection(999999, List.of(new BuggiSelectionRequest(1, 1))));
+        assertPromatThrows(BAD_REQUEST, () -> promatServiceConnector.putBuggiSelection(taskId, List.of(new BuggiSelectionRequest("let-svaer", 1))));
+        assertPromatThrows(NOT_FOUND, () -> promatServiceConnector.putBuggiSelection(999999, List.of(new BuggiSelectionRequest("let-svaer", 1))));
 
         deleteResponse("v1/api/cases/" + aCase.getId());
     }
